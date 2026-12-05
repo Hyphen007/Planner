@@ -1,162 +1,69 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e1a1a">
+<meta name="theme-color" content="#0b1517">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Planner">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Discipline Planner</title>
-<style>
-:root{--bg:#0e1a1a;--sf:#162828;--sf2:#1e3434;--tx:#e8efe9;--mu:#8fa9a3;--ac:#e9b44c;--rd:#e4572e;--ok:#5fbf8f}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
-.wrap{max-width:560px;margin:0 auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
-button{font:inherit;color:inherit;background:var(--sf2);border:0;border-radius:10px;padding:9px 13px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac)}
-.ic{font-size:18px;padding:8px 11px}
-#chips{display:flex;gap:6px;margin:6px 0 12px}
-.chip{flex:1;display:flex;flex-direction:column;align-items:center;padding:7px 0;font-size:13px;background:var(--sf)}
-.chip small{font-size:15px;font-weight:700}
-.chip.on{background:var(--ac);color:#1a1405}.chip.today:not(.on){outline:1px solid var(--ac)}
-.bar{height:6px;background:var(--sf);border-radius:3px;overflow:hidden;margin:6px 0 4px}
-#pg{height:100%;background:var(--ok);width:0;transition:width .3s}
-.row{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;margin-bottom:12px}
-.task{display:flex;gap:12px;align-items:center;background:var(--sf);border-radius:14px;padding:12px;margin-bottom:8px;border-left:4px solid transparent}
-.task.cur{border-left-color:var(--ac);background:var(--sf2)}
-.task.dn{opacity:.5}.task.dn b{text-decoration:line-through}
-.task input{width:22px;height:22px;accent-color:var(--ok);flex:none}
-.tb{flex:1;cursor:pointer}.tb b{display:block}.tb span{font-size:13px;color:var(--mu)}
-.m{color:var(--mu);text-align:center;padding:30px 0}
-#qb{position:fixed;left:0;right:0;bottom:0;background:var(--sf);padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:2px solid var(--ac);font-style:italic;text-align:center;cursor:pointer}
-#fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--ac);color:#1a1405;font-size:28px;padding:0;box-shadow:0 4px 14px #0008}
-.tools{display:flex;gap:8px;margin-bottom:12px}.tools button{flex:1;font-size:14px}
-dialog{background:var(--sf);color:var(--tx);border:0;border-radius:16px;padding:18px;width:min(92vw,440px)}
-dialog::backdrop{background:#000a}
-label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
-input[type=text],input[type=time],input[type=number],input[type=password],select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--sf2);border-radius:9px;padding:9px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ck{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px;margin:10px 0 0}
-.ck input{width:18px;height:18px;accent-color:var(--ac)}
-.acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1}
-.pri{background:var(--ac);color:#1a1405;font-weight:700}.dng{background:var(--rd)}
-#al{position:fixed;inset:0;background:#0e1a1af2;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
-#al.on{display:flex;animation:pu 1s infinite alternate}
-@keyframes pu{to{background:#2a1a10f2}}@media(prefers-reduced-motion:reduce){#al.on{animation:none}}
-#al h2{font-size:30px;margin:8px 0}#aq{font-size:20px;font-style:italic;max-width:420px;margin:18px 0 26px;color:var(--ac)}
-#al .acts{width:100%;max-width:420px;flex-direction:column}
-.hint{font-size:12px;color:var(--mu);margin-top:6px}
-.set button{width:100%;text-align:left;margin-bottom:8px}
-</style></head><body>
+<link rel="stylesheet" href="style.css">
+<title>Discipline Planner</title></head><body>
+<!-- ROOMS: see ROOMS.md. Each *.js file is one room. -->
 <div class="wrap">
-<header><h1 id="hd">Today</h1><button class="ic" onclick="$('#sd').showModal()" aria-label="Settings">⚙️</button></header>
+<header><div><div id="gr" class="gr"></div><h1 id="hd"></h1></div>
+<div class="hr"><div id="ring" class="ring"><span id="rp">0%</span></div><button class="ic" onclick="$('#sd').showModal()" aria-label="Settings">⚙️</button></div></header>
+<nav class="tabs"><button data-t="namaz" onclick="tab('namaz')">🕌 Namaz</button><button data-t="sched" onclick="tab('sched')">📅 Schedule</button></nav>
+
+<section id="p-namaz" hidden>
+<div class="hero"><div><b>Karachi</b><span id="nd"></span></div><button id="nsb" class="pri" onclick="nsync()">🔄 Sync time</button></div>
+<div id="nlist"></div>
+<p class="hint">Times come from the internet for today. Tap a prayer to turn its alarm on or off.</p>
+</section>
+
+<section id="p-sched" hidden>
+<div class="nav"><button class="ic" onclick="shift(-7)" aria-label="Previous week">◀</button><input type="date" id="dp" aria-label="Pick a date" onchange="if(this.value)pick(this.value)"><button class="ic" onclick="shift(7)" aria-label="Next week">▶</button></div>
 <div id="chips"></div>
 <div class="bar"><div id="pg"></div></div>
 <div class="row"><span id="pt"></span><span id="sy"></span></div>
 <div class="tools"><button onclick="late()">⏱ I'm running late</button><button onclick="pick(ymd(new Date()))">Go to today</button></div>
 <div id="list"></div>
+</section>
 </div>
 <button id="fab" onclick="edit()" aria-label="Add task">+</button>
 <div id="qb" onclick="$('#qb').textContent=nextQ()"></div>
+<div id="ts" role="status"></div>
 
 <dialog id="dlg"><form name="tf" method="dialog"><h3 id="dt"></h3>
 <label>Task</label><input type="text" name="t" required>
-<div class="g2"><div><label>Type</label><select name="c"><option value="wake">☀️ Wake up</option><option value="namaz">🕌 Namaz</option><option value="gym">🏋️ Gym</option><option value="health">🧘 Posture / face / health</option><option value="work">💼 Work</option><option value="youtube">🎬 YouTube</option><option value="study">📚 Study</option><option value="meal">🍽️ Meal</option><option value="sleep">😴 Sleep</option><option value="other">📌 Other</option></select></div>
+<div class="g2"><div><label>Type</label><select name="c"><option value="wake">☀️ Wake up</option><option value="gym">🏋️ Gym</option><option value="health">🧘 Posture / face / health</option><option value="work">💼 Work</option><option value="youtube">🎬 YouTube</option><option value="study">📚 Study</option><option value="meal">🍽️ Meal</option><option value="sleep">😴 Sleep</option><option value="other">📌 Other</option></select></div>
 <div><label>Start time</label><input type="time" name="s" required></div></div>
 <label>Duration (minutes)</label><input type="number" name="d" min="5" step="5">
 <label>Apply to</label><select name="scope"><option value="date">Only this date</option><option value="dow">Every weekday</option><option value="all">Every day of the week</option></select>
 <label class="ck"><input type="checkbox" name="a"> Alarm + notification</label>
-<label class="ck"><input type="checkbox" name="f"> Fixed time (never shifts, e.g. namaz)</label>
+<label class="ck"><input type="checkbox" name="f"> Fixed time (never shifts)</label>
 <label class="ck"><input type="checkbox" name="p"> Push later tasks forward automatically</label>
 <div class="acts"><button type="button" onclick="$('#dlg').close()">Cancel</button><button type="button" class="dng" id="del" onclick="del()">Delete</button><button class="pri">Save</button></div></form></dialog>
 
 <dialog id="sd" class="set"><h3>Settings</h3><br>
 <button onclick="notif()">🔔 Enable notifications</button>
 <button onclick="ring({id:'t',t:'Test alarm',s:0,d:5,c:'other'},'test')">🔊 Test alarm</button>
-<button onclick="namaz()">🕌 Update namaz times (Karachi)</button>
 <label class="ck"><input type="checkbox" id="snd" onchange="D.cfg.sound=this.checked;save()"> Alarm sound while app is open</label>
 <label>Sync URL (Cloudflare Worker, Phase 2)</label><input type="text" id="api" placeholder="https://xxxx.workers.dev">
 <label>Passcode</label><input type="password" id="pw">
 <div class="acts"><button onclick="cfg()" class="pri">Save sync</button></div>
 <div class="acts"><button onclick="exp()">Export backup</button><button onclick="$('#imp').click()">Import</button></div>
 <input type="file" id="imp" accept=".json" hidden>
-<p class="hint">iPhone: open this link in Safari → Share → Add to Home Screen, then open it from the Home Screen icon and tap "Enable notifications". Needs iOS 16.4+.</p>
+<p class="hint">iPhone: open the link in Safari → Share → Add to Home Screen, open it from the Home Screen icon, then tap "Enable notifications". Needs iOS 16.4+.</p>
 <div class="acts"><button onclick="$('#sd').close()">Close</button></div></dialog>
 
 <div id="al"><div style="font-size:64px" id="ai"></div><h2 id="an"></h2><div id="at" style="color:var(--mu)"></div><p id="aq"></p>
 <div class="acts"><button class="pri" onclick="stop(1)">✅ Done / starting now</button><button onclick="snooze()">Snooze 5 min</button><button onclick="stop()">Dismiss</button></div></div>
 
-<script>
-const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9);
-const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const IC={wake:'☀️',namaz:'🕌',gym:'🏋️',work:'💼',youtube:'🎬',study:'📚',health:'🧘',meal:'🍽️',sleep:'😴',other:'📌'};
-const Q=["Nobody is coming to save you. Get up and do the work.","Comfort now is a loan your future self has to repay with interest.","You don't need motivation. You need to start. Motivation follows.","Every time you skip this, you vote to stay the person you're tired of being.","Five minutes of discipline beats five years of regret.","Your excuses are well written. Your results are not.","Today's laziness is tomorrow's problem, with interest.","Do it tired. Do it bored. Do it anyway.","The person you want to become is watching what you do right now.","Hard now, easy later. Easy now, hard forever.","Keep your prayers on time and your life will fall into time.","Stop negotiating with yourself. Stand up.","Your phone will be there in an hour. Your goals won't wait forever.","Be proud of showing up, not of planning to.","Winners are just people who kept the promises they made to themselves.","A schedule you ignore is just a list of lies.","You are one decision away from a completely different day. Make it.","Discipline is choosing what you want most over what you want now.","Nobody remembers the excuse. Everyone sees the result.","Start ugly, start slow, but start now.","If it were easy, everyone would already be doing it. Be the exception.","Every minute you waste, someone hungrier is using.","Future you is begging present you to move.","The pain of discipline weighs grams. The pain of regret weighs tons.","You said this matters. Prove it.","Quit scrolling. Start building.","Small daily wins quietly become an unfair advantage.","Your body can do it. Your mind just needs to be told to be quiet.","Don't break the chain. One skipped task becomes a skipped week.","Be the person who does it when nobody is watching.","Your parents' sacrifice is not a joke. Make it count.","Lazy today, broke tomorrow. Your choice."];
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hm=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const tm=s=>{const[a,b]=s.split(':');return +a*60+ +b};
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function seed(){const T=[['Wake up',330,15,'wake'],['Fajr',350,20,'namaz',1],['Posture + face exercise',375,20,'health'],['Gym',405,75,'gym'],['Breakfast',490,30,'meal'],['YouTube: script + video',540,180,'youtube'],['Zuhr',745,15,'namaz',1],['Amazon / eBay work',780,120,'work'],['Asr',935,15,'namaz',1],['Study (BBA)',960,90,'study'],['Maghrib',1070,15,'namaz',1],['Dinner',1100,40,'meal'],['Isha',1155,15,'namaz',1],['Deep work block',1200,90,'work'],['Plan tomorrow',1320,15,'other'],['Sleep',1380,420,'sleep']].map(([t,s,d,c,f])=>({id:uid(),t,s,d,c,a:true,f:!!f}));const w={};for(let i=0;i<7;i++)w[i]=T.map(x=>({...x}));return w}
-let D;try{D=JSON.parse(localStorage.dp)}catch(e){}
-if(!D||!D.week)D={v:Date.now(),week:seed(),dates:{},done:{},cfg:{api:'',pass:'',sound:true}};
-let fired={};try{fired=JSON.parse(localStorage.dpf||'{}')}catch(e){}
-fired=Object.fromEntries(Object.entries(fired).filter(([k])=>k.startsWith(ymd(new Date()))));
-let sel=ymd(new Date()),pt,editing=null,cur=null,beepT,ac;
-const f=document.forms.tf;
-const dow=k=>new Date(k+'T12:00:00').getDay();
-const getT=k=>D.dates[k]||D.week[dow(k)];
-const sorted=k=>getT(k).slice().sort((a,b)=>a.s-b.s);
-const sy=t=>{$('#sy').textContent=t};
-function save(){D.v=Date.now();localStorage.dp=JSON.stringify(D);clearTimeout(pt);if(D.cfg.api)pt=setTimeout(push,800)}
-const url=()=>D.cfg.api.replace(/\/$/,'')+'/data';
-async function push(){try{const r=await fetch(url(),{method:'PUT',headers:{'x-pass':D.cfg.pass,'content-type':'application/json'},body:JSON.stringify({...D,cfg:undefined})});if(!r.ok)throw 0;sy('Synced ✓')}catch(e){sy('Sync failed')}}
-async function pull(){if(!D.cfg.api)return;try{const r=await fetch(url(),{headers:{'x-pass':D.cfg.pass}});if(!r.ok)throw 0;const R=await r.json();if(R&&R.week&&R.v>D.v){const c=D.cfg;D=R;D.cfg=c;localStorage.dp=JSON.stringify(D);render()}sy('Synced ✓')}catch(e){sy('Sync failed')}}
-function nextQ(){let b=[];try{b=JSON.parse(localStorage.dpq||'[]')}catch(e){}if(!b.length)b=Q.map((_,i)=>i).sort(()=>Math.random()-.5);const i=b.pop();localStorage.dpq=JSON.stringify(b);return Q[i]}
-function pick(k){sel=k;render()}
-function render(){
- const now=new Date(),tk=ymd(now),nm=now.getHours()*60+now.getMinutes();
- const base=new Date(tk+'T12:00:00'),mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
- let ch='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d);ch+=`<button class="chip ${k===sel?'on':''} ${k===tk?'today':''}" onclick="pick('${k}')">${DN[d.getDay()].slice(0,3)}<small>${d.getDate()}</small></button>`}
- $('#chips').innerHTML=ch;
- const L=sorted(sel),dn=L.filter(x=>D.done[sel+x.id]).length;
- $('#hd').textContent=DN[dow(sel)]+(D.dates[sel]?' (edited)':'');
- $('#pg').style.width=(L.length?dn/L.length*100:0)+'%';$('#pt').textContent=dn+' of '+L.length+' done';
- $('#list').innerHTML=L.map(x=>{const c=sel===tk&&nm>=x.s&&nm<x.s+x.d,dd=x.d>=60?+(x.d/60).toFixed(1)+'h':x.d+'m';return `<div class="task ${c?'cur':''} ${D.done[sel+x.id]?'dn':''}"><input type="checkbox" aria-label="Done" ${D.done[sel+x.id]?'checked':''} onchange="tog('${x.id}')"><div class="tb" onclick="edit('${x.id}')"><b>${IC[x.c]||'📌'} ${esc(x.t)}</b><span>${hm(x.s)} – ${hm(x.s+x.d)} · ${dd} ${x.a?'🔔':'🔕'}${x.f?' 📍':''}</span></div></div>`}).join('')||'<p class="m">No tasks yet. Tap + to add one.</p>';
-}
-function tog(id){const k=sel+id;if(D.done[k])delete D.done[k];else D.done[k]=1;save();render()}
-function lists(sc){const k=sel;if(sc==='date'){if(!D.dates[k])D.dates[k]=D.week[dow(k)].map(x=>({...x}));return[D.dates[k]]}if(sc==='dow')return[D.week[dow(k)]];return Object.values(D.week)}
-function edit(id){const x=id?getT(sel).find(t=>t.id===id):null;editing=x;
- $('#dt').textContent=x?'Edit task':'Add task';
- f.t.value=x?x.t:'';f.c.value=x?x.c:'work';const n=new Date();f.s.value=hm(x?x.s:Math.ceil((n.getHours()*60+n.getMinutes()+1)/5)*5);f.d.value=x?x.d:60;f.a.checked=x?x.a:true;f.f.checked=x?!!x.f:false;f.p.checked=!x;f.scope.value='date';
- f.scope.options[1].text='Every '+DN[dow(sel)];$('#del').style.display=x?'':'none';$('#dlg').showModal()}
-f.onsubmit=e=>{const v={t:f.t.value.trim()||'Task',c:f.c.value,s:tm(f.s.value||'00:00'),d:Math.max(5,+f.d.value||30),a:f.a.checked,f:f.f.checked};
- const id=editing?editing.id:uid();
- lists(f.scope.value).forEach(L=>{let o=L.find(t=>t.id===id),from,delta;
-  if(o){from=o.s;delta=v.s+v.d-(o.s+o.d);Object.assign(o,v)}else{o={id,...v};L.push(o);from=v.s;delta=v.d}
-  if(f.p.checked&&delta)L.forEach(t=>{if(t!==o&&!t.f&&t.s>=from)t.s=Math.min(1435,Math.max(0,t.s+delta))})});
- save();render()};
-function del(){if(!editing)return;lists(f.scope.value).forEach(L=>{const i=L.findIndex(t=>t.id===editing.id);if(i>=0)L.splice(i,1)});save();$('#dlg').close();render()}
-function late(){const m=+prompt('Delay the rest of today by how many minutes?','15');if(!m)return;const tk=ymd(new Date()),n=new Date(),nm=n.getHours()*60+n.getMinutes();
- if(!D.dates[tk])D.dates[tk]=D.week[n.getDay()].map(x=>({...x}));D.dates[tk].forEach(t=>{if(!t.f&&t.s>nm)t.s=Math.min(1435,t.s+m)});sel=tk;save();render()}
-function beep(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(o=>{const s=ac.createOscillator(),g=ac.createGain();s.type='square';s.frequency.value=880;g.gain.value=.2;s.connect(g);g.connect(ac.destination);s.start(ac.currentTime+o);s.stop(ac.currentTime+o+.15)})}catch(e){}navigator.vibrate&&navigator.vibrate([300,150,300])}
-function ring(x,k){cur={x,k};const q=nextQ();$('#ai').textContent=IC[x.c]||'📌';$('#an').textContent=x.t+' — time!';$('#at').textContent=x.id==='t'?'':hm(x.s)+' – '+hm(x.s+x.d);$('#aq').textContent='"'+q+'"';$('#al').classList.add('on');
- if(D.cfg.sound){beep();clearInterval(beepT);beepT=setInterval(beep,1500)}
- if(window.Notification&&Notification.permission==='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification((IC[x.c]||'')+' '+x.t+' — time!',{body:q,tag:k+x.id,requireInteraction:true,icon:'icon-192.png'}))}
-function stop(done){clearInterval(beepT);$('#al').classList.remove('on');if(done&&cur&&cur.x.id!=='t'){D.done[cur.k+cur.x.id]=1;save();render()}}
-function snooze(){const c=cur;stop();setTimeout(()=>ring(c.x,c.k+'s'),300000)}
-async function notif(){if(!window.Notification)return alert('Notifications not supported here. On iPhone, add to Home Screen first.');const p=await Notification.requestPermission();alert(p==='granted'?'Notifications enabled ✓':'Permission not granted. Check phone settings.')}
-async function namaz(){try{const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city=Karachi&country=Pakistan&method=1');const T=(await r.json()).data.timings,M={Fajr:'Fajr',Zuhr:'Dhuhr',Asr:'Asr',Maghrib:'Maghrib',Isha:'Isha'};
- Object.values(D.week).forEach(L=>L.forEach(t=>{if(t.c==='namaz'&&M[t.t])t.s=tm(T[M[t.t]])}));save();render();alert('Namaz times updated ✓')}catch(e){alert('Could not fetch times. Edit the namaz tasks by hand.')}}
-function cfg(){D.cfg.api=$('#api').value.trim();D.cfg.pass=$('#pw').value;save();pull();$('#sd').close()}
-function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,cfg:undefined})],{type:'application/json'}));a.download='planner-backup.json';a.click()}
-$('#imp').onchange=async e=>{try{const R=JSON.parse(await e.target.files[0].text());if(!R.week)throw 0;const c=D.cfg;D=R;D.cfg=c;save();render();alert('Imported ✓')}catch(x){alert('Invalid backup file')}};
-$('#snd').checked=D.cfg.sound;$('#api').value=D.cfg.api;$('#pw').value=D.cfg.pass;$('#qb').textContent=nextQ();
-document.addEventListener('click',()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},{once:true});
-setInterval(()=>{const n=new Date(),k=ymd(n),m=n.getHours()*60+n.getMinutes();
- sorted(k).forEach(x=>{const key=k+x.id;if(x.a&&!fired[key]&&m>=x.s&&m-x.s<=2){fired[key]=1;localStorage.dpf=JSON.stringify(fired);ring(x,k)}});
- if(n.getSeconds()===0&&!$('#dlg').open)render()},1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();pull();
-</script></body></html>
+<script src="core.js"></script>
+<script src="quotes.js"></script>
+<script src="schedule.js"></script>
+<script src="namaz.js"></script>
+<script src="alarm.js"></script>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body></html>
