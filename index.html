@@ -12,7 +12,7 @@
 <div class="wrap">
 <header><div><div id="gr" class="gr"></div><h1 id="hd"></h1></div>
 <div class="hr"><div id="ring" class="ring"><span id="rp">0%</span></div><button class="ic" onclick="$('#sd').showModal()" aria-label="Settings">⚙️</button></div></header>
-<nav class="tabs"><button data-t="namaz" onclick="tab('namaz')">🕌 Namaz</button><button data-t="sched" onclick="tab('sched')">📅 Schedule</button></nav>
+<nav class="tabs"><button data-t="namaz" onclick="tab('namaz')">🕌 Namaz</button><button data-t="today" onclick="tab('today')">✅ Today</button><button data-t="plan" onclick="tab('plan')">📅 Plan</button><button data-t="up" onclick="tab('up')">🔔 Upcoming</button></nav>
 
 <section id="p-namaz" hidden>
 <div class="hero"><div><b>Karachi</b><span id="nd"></span></div><button id="nsb" class="pri" onclick="nsync()">🔄 Sync time</button></div>
@@ -20,16 +20,25 @@
 <p class="hint">Times come from the internet for today. Tap a prayer to turn its alarm on or off.</p>
 </section>
 
-<section id="p-sched" hidden>
-<div class="nav"><button class="ic" onclick="shift(-7)" aria-label="Previous week">◀</button><input type="date" id="dp" aria-label="Pick a date" onchange="if(this.value)pick(this.value)"><button class="ic" onclick="shift(7)" aria-label="Next week">▶</button></div>
-<div id="chips"></div>
+<section id="p-today" hidden>
 <div class="bar"><div id="pg"></div></div>
 <div class="row"><span id="pt"></span><span id="sy"></span></div>
-<div class="tools"><button onclick="late()">⏱ I'm running late</button><button onclick="pick(ymd(new Date()))">Go to today</button></div>
+<div class="tools"><button onclick="late()">⏱ I'm running late</button></div>
 <div id="list"></div>
 </section>
+<section id="p-plan" hidden>
+<div class="pm"><button data-m="week" onclick="setPm('week')">🔁 Repeat weekly</button><button data-m="once" onclick="setPm('once')">📌 Specific task</button></div>
+<div id="pdw"><div id="wchips"></div></div>
+<div id="pdo"><input type="date" id="pdate" aria-label="Pick a date" onchange="pdt=this.value||pdt;rplan()"></div>
+<p class="hint" id="phint"></p>
+<div id="plist"></div>
+</section>
+<section id="p-up" hidden>
+<p class="hint">Tasks you added for a specific date. They disappear once completed.</p>
+<div id="ulist"></div>
+</section>
 </div>
-<button id="fab" onclick="edit()" aria-label="Add task">+</button>
+<button id="fab" onclick="fabAdd()" aria-label="Add task">+</button>
 <div id="qb" onclick="$('#qb').textContent=nextQ()"></div>
 <div id="ts" role="status"></div>
 
@@ -38,7 +47,7 @@
 <div class="g2"><div><label>Type</label><select name="c"><option value="wake">☀️ Wake up</option><option value="gym">🏋️ Gym</option><option value="health">🧘 Posture / face / health</option><option value="work">💼 Work</option><option value="youtube">🎬 YouTube</option><option value="study">📚 Study</option><option value="meal">🍽️ Meal</option><option value="sleep">😴 Sleep</option><option value="other">📌 Other</option></select></div>
 <div><label>Start time</label><input type="time" name="s" required></div></div>
 <label>Duration (minutes)</label><input type="number" name="d" min="5" step="5">
-<label>Apply to</label><select name="scope"><option value="date">Only this date</option><option value="dow">Every weekday</option><option value="all">Every day of the week</option></select>
+<div id="fk"><label>Date</label><input type="date" name="k"></div><div id="fd"><label>Repeat every</label><div class="dys" id="dys"></div></div>
 <label class="ck"><input type="checkbox" name="a"> Alarm + notification</label>
 <label class="ck"><input type="checkbox" name="f"> Fixed time (never shifts)</label>
 <label class="ck"><input type="checkbox" name="p"> Push later tasks forward automatically</label>
@@ -51,6 +60,7 @@
 <label>Sync URL (Cloudflare Worker, Phase 2)</label><input type="text" id="api" placeholder="https://xxxx.workers.dev">
 <label>Passcode</label><input type="password" id="pw">
 <div class="acts"><button onclick="cfg()" class="pri">Save sync</button></div>
+<label>Automatic backups (last 10)</label><select id="bks"></select><div class="acts"><button onclick="restoreSnap()">Restore selected backup</button></div><p class="hint" id="bkh"></p>
 <div class="acts"><button onclick="exp()">Export backup</button><button onclick="$('#imp').click()">Import</button></div>
 <input type="file" id="imp" accept=".json" hidden>
 <p class="hint">iPhone: open the link in Safari → Share → Add to Home Screen, open it from the Home Screen icon, then tap "Enable notifications". Needs iOS 16.4+.</p>
@@ -62,8 +72,10 @@
 <script src="core.js"></script>
 <script src="quotes.js"></script>
 <script src="schedule.js"></script>
+<script src="reminders.js"></script>
 <script src="namaz.js"></script>
 <script src="alarm.js"></script>
 <script src="settings.js"></script>
+<script src="storage.js"></script>
 <script src="app.js"></script>
 </body></html>

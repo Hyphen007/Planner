@@ -58,3 +58,12 @@ input[type=text],input[type=time],input[type=number],input[type=password],input[
 #al h2{font-size:30px;margin:8px 0}#aq{font-size:20px;font-style:italic;max-width:420px;margin:18px 0 26px;color:var(--ac)}
 #al .acts{width:100%;max-width:420px;flex-direction:column}
 @media(prefers-reduced-motion:reduce){#al.on{animation:none}.tk.on{animation:none}*{transition:none!important}}
+/* ---- v3: tabs, plan modes, upcoming ---- */
+.tabs button{padding:10px 2px;font-size:13px}
+.pm{display:flex;gap:8px;margin-bottom:12px}.pm button{flex:1;background:var(--sf);font-weight:600;font-size:14px}.pm button.on{background:var(--ac);color:#1a1405}
+#wchips{display:flex;gap:6px;margin:0 0 10px}#pdo{margin-bottom:10px}
+.chev{width:36px;text-align:center;color:var(--mu);font-size:18px}
+.dh{margin:16px 0 8px;font-size:14px;color:var(--ac)}.dh.ms{color:var(--rd)}
+.dys{display:flex;gap:5px;flex-wrap:wrap}.dy{margin:0}.dy input{display:none}
+.dy span{display:block;padding:7px 9px;border-radius:10px;background:var(--bg);border:1px solid var(--sf2);font-size:13px;color:var(--tx);cursor:pointer}
+.dy input:checked+span{background:var(--ac);color:#1a1405;font-weight:700;border-color:var(--ac)}
